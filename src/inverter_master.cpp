@@ -443,6 +443,8 @@ std::expected<void, ModbusError> InverterMaster::updateValuesAndJson() {
   int inputCount =
       std::clamp(inverter_->getInputs(), 1, static_cast<int>(inputList.size()));
 
+  // The DC readings are NaN while the inverter reports none; dump() writes a
+  // NaN as null, so such a poll needs no special case here.
   for (int i = 0; i < inputCount; ++i) {
     json input = {
         {"id", i + 1},
