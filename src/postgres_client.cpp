@@ -9,6 +9,7 @@
 #include <array>
 #include <cerrno>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <expected>
@@ -34,6 +35,15 @@ namespace {
 // Threshold for batched drop logging: avoid a per-drop warn() flood during a
 // sustained DB outage, but a once-per-N notice is informative.
 constexpr std::size_t dropLogThreshold = 100;
+
+// libfronius reports a per-input DC reading as NaN while the inverter has none.
+// Bind that as NULL: PostgreSQL would accept NaN in a REAL column, but one such
+// row turns every avg() and max() over it into NaN, whereas NULL is skipped.
+std::optional<float> nullIfNan(double value) {
+  if (std::isnan(value))
+    return std::nullopt;
+  return static_cast<float>(value);
+}
 
 // Convert Values::time (epoch milliseconds, UTC) to an ISO-8601 timestamp
 // string ("YYYY-MM-DD HH:MM:SS+00") for binding as TIMESTAMPTZ. The epoch is
@@ -839,9 +849,9 @@ PostgresClient::insertInverterValues(const std::string &name,
     if (auto r = conn_->execParams(
             cache.inputSql,
             pg::Params{ts, static_cast<int16_t>(i + 1),
-                       static_cast<float>(inputList[i]->dcVoltage),
-                       static_cast<float>(inputList[i]->dcCurrent),
-                       static_cast<float>(inputList[i]->dcPower), dcEnergy});
+                       nullIfNan(inputList[i]->dcVoltage),
+                       nullIfNan(inputList[i]->dcCurrent),
+                       nullIfNan(inputList[i]->dcPower), dcEnergy});
         !r)
       return std::unexpected(r.error());
   }

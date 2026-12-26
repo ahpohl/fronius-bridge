@@ -443,9 +443,9 @@ Ids are built from the base topic and the device name, not the serial number: re
 | dc_power            | Total DC input power             | W     | Sum of inputs |
 | efficiency          | Conversion efficiency            | %     | ac_power_active / dc_power × 100 |
 | inputs[].id         | DC input index                   | —     | Starts at 1 |
-| inputs[].dc_voltage | DC input voltage                 | V     | |
-| inputs[].dc_current | DC input current                 | A     | |
-| inputs[].dc_power   | DC input power                   | W     | |
+| inputs[].dc_voltage | DC input voltage                 | V     | `null` while the inverter reports no reading |
+| inputs[].dc_current | DC input current                 | A     | `null` while the inverter reports no reading |
+| inputs[].dc_power   | DC input power                   | W     | `null` while the inverter reports no reading |
 | inputs[].dc_energy  | Cumulative DC energy per input   | Wh    | Omitted on hybrid models |
 | active_code         | Inverter state code              | —     | |
 | state               | Inverter state string            | —     | |
