@@ -351,6 +351,8 @@ SELECT * FROM grid.compute_meter_energy('2026-06-05', 'Europe/Berlin');
 `coverage` is the sampled span over the expected window (the whole day for a
 meter, daylight for an inverter); `continuity` is the fraction of expected
 30-second buckets actually present — the gap-aware signal `coverage` cannot see.
+For an inverter, samples taken before sunrise or after sunset do not count.
+`production_start` / `production_end` record when it actually fed in.
 `complete` / `continuous` are their booleans (`continuity >= 0.90`). Recompute a span
 of days by looping:
 
