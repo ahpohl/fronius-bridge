@@ -58,6 +58,10 @@ constexpr char inverter007[] = {
 #embed "db/inverter/007_device_singleton.sql"
     , 0};
 
+constexpr char inverter008[] = {
+#embed "db/inverter/008_daylight_span.sql"
+    , 0};
+
 constexpr char meter003[] = {
 #embed "db/meter/003_power_agg.sql"
     , 0};
@@ -101,6 +105,8 @@ constexpr std::array inverterArray = {
               std::string_view{inverter006, sizeof(inverter006) - 1}},
     Migration{7, "device_singleton",
               std::string_view{inverter007, sizeof(inverter007) - 1}},
+    Migration{8, "daylight_span",
+              std::string_view{inverter008, sizeof(inverter008) - 1}},
 };
 
 constexpr std::array meterArray = {
