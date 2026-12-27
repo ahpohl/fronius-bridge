@@ -523,7 +523,10 @@ std::expected<bool, ModbusError> InverterMaster::updateDeviceAndJson() {
         EINTR, "updateDeviceAndJson(): Shutdown in progress"));
   }
 
-  if (deviceGate_.hasValue())
+  // libfronius may find the second DC input only some polls after wake-up.
+  // Publish the device again then: consumers size their rows and entities by
+  // the input count, and would otherwise ignore that input until a reconnect.
+  if (deviceGate_.hasValue() && inverter_->getInputs() <= device_.inputs)
     return false;
 
   InverterTypes::Device newDevice;
